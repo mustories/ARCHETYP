@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Générateur · Archétype d'Incarnation</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400;1,500&family=Jost:wght@200;300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ══ UI DU GÉNÉRATEUR ══ */
+:root {
+  --or: #C9A96E; --or-light: #E8D5A3;
+  --nuit: #0A0E17; --nuit-mid: #111827;
+  --text: #F0EDE6; --text-soft: rgba(240,237,230,0.55);
+  --border: rgba(201,169,110,0.2);
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { font-family: 'Jost', sans-serif; background: var(--nuit); color: var(--text); min-height: 100vh; }
+body::before {
+  content: ''; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background: radial-gradient(ellipse 60% 50% at 15% 20%, rgba(74,111,165,0.1) 0%, transparent 60%),
+              radial-gradient(ellipse 50% 60% at 85% 80%, rgba(201,169,110,0.05) 0%, transparent 60%);
+}
+.app { position: relative; z-index: 1; max-width: 800px; margin: 0 auto; padding: 4rem 2rem 6rem; }
+
+.app-header { text-align: center; margin-bottom: 3.5rem; animation: fadeUp 0.7s ease both; }
+.app-logo { font-family: 'Cormorant Garamond', serif; font-size: 0.7rem; letter-spacing: 0.4em; text-transform: uppercase; color: var(--or); display: block; margin-bottom: 1.5rem; }
+.app-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(2rem, 5vw, 3.2rem); font-weight: 300; line-height: 1.1; }
+.app-title em { font-style: italic; color: var(--or-light); }
+.app-sub { font-size: 0.68rem; letter-spacing: 0.25em; text-transform: uppercase; color: var(--text-soft); margin-top: 0.75rem; }
+.header-line { width: 60px; height: 1px; background: linear-gradient(90deg, transparent, var(--or), transparent); margin: 1.5rem auto 0; }
+
+.card { background: rgba(255,255,255,0.03); border: 1px solid var(--border); border-radius: 4px; padding: 2rem 2.25rem; margin-bottom: 1.25rem; animation: fadeUp 0.7s ease 0.1s both; }
+.card-title { font-family: 'Cormorant Garamond', serif; font-size: 1rem; font-style: italic; color: var(--or-light); margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.75rem; }
+.card-title::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+.form-row { display: grid; gap: 1.1rem; margin-bottom: 1.1rem; }
+.form-row.three { grid-template-columns: 1fr 1fr 1fr; }
+.field { display: flex; flex-direction: column; gap: 0.35rem; }
+.field label { font-size: 0.58rem; letter-spacing: 0.25em; text-transform: uppercase; color: var(--or); font-weight: 500; }
+.field input, .field select {
+  background: rgba(255,255,255,0.04); border: 1px solid rgba(201,169,110,0.18); border-radius: 3px;
+  color: var(--text); font-family: 'Cormorant Garamond', serif; font-size: 1.05rem;
+  padding: 0.6rem 0.8rem; outline: none; -webkit-appearance: none;
+  transition: border-color 0.25s, background 0.25s;
+}
+.field input::placeholder { color: rgba(240,237,230,0.2); font-style: italic; }
+.field input:focus, .field select:focus { border-color: rgba(201,169,110,0.5); background: rgba(255,255,255,0.06); }
+.field select {
+  cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23C9A96E' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 0.8rem center; padding-right: 2.25rem;
+}
+.field select option { background: #111827; }
+.field input[type="password"] { font-family: 'Jost', sans-serif; font-size: 0.85rem; }
+.hint { font-size: 0.6rem; color: var(--text-soft); margin-top: 0.3rem; font-style: italic; }
+.hint a { color: var(--or); text-decoration: none; }
+.hint a:hover { text-decoration: underline; }
+
+.astre-row { display: flex; align-items: center; gap: 0.45rem; margin-bottom: 0.35rem; }
+.astre-sym { width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; }
+.astre-sym.sol { background: rgba(201,169,110,0.15); color: var(--or); }
+.astre-sym.asc { background: rgba(74,111,165,0.15); color: #7A9DC4; }
+.astre-sym.lun { background: rgba(123,94,167,0.15); color: #B59DD4; }
+.astre-lbl { font-size: 0.58rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--text-soft); }
+
+.btn-generate {
+  width: 100%; margin-top: 1.5rem; padding: 1rem 2rem;
+  background: linear-gradient(135deg, rgba(201,169,110,0.15), rgba(201,169,110,0.06));
+  border: 1px solid rgba(201,169,110,0.38); border-radius: 3px;
+  color: var(--or-light); font-family: 'Jost', sans-serif;
+  font-size: 0.68rem; letter-spacing: 0.3em; text-transform: uppercase;
+  cursor: pointer; transition: all 0.3s ease;
+}
+.btn-generate:hover { border-color: rgba(201,169,110,0.65); transform: translateY(-1px); }
+.btn-generate:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+/* LOADING */
+.loading-state { display: none; text-align: center; padding: 3rem 2rem; border: 1px solid var(--border); border-radius: 4px; background: rgba(255,255,255,0.02); margin-top: 1.25rem; }
+.loading-state.on { display: block; }
+.loading-orb { width: 50px; height: 50px; border-radius: 50%; border: 1px solid rgba(201,169,110,0.25); border-top-color: var(--or); animation: spin 1.2s linear infinite; margin: 0 auto 1.25rem; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.loading-title { font-family: 'Cormorant Garamond', serif; font-size: 1.3rem; font-style: italic; color: var(--or-light); margin-bottom: 0.75rem; }
+.progress-track { height: 1px; background: rgba(201,169,110,0.1); border-radius: 1px; overflow: hidden; margin-bottom: 0.75rem; }
+.progress-bar { height: 100%; background: linear-gradient(90deg, var(--or), var(--or-light)); width: 0%; transition: width 0.4s ease; }
+.loading-step { font-size: 0.62rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--text-soft); min-height: 1.2em; }
+.token-count { font-size: 0.6rem; color: rgba(201,169,110,0.4); margin-top: 0.5rem; font-family: 'Jost', monospace; }
+
+.error-box { display: none; padding: 1.1rem 1.4rem; border: 1px solid rgba(192,57,43,0.35); background: rgba(192,57,43,0.06); border-radius: 3px; margin-top: 1rem; font-size: 0.9rem; color: #E8A89A; font-style: italic; }
+.error-box.on { display: block; }
+
+.result-state { display: none; margin-top: 1.25rem; }
+.result-state.on { display: block; }
+.result-top { display: flex; justify-content: space-between; align-items: center; padding: 1.1rem 1.4rem; background: rgba(201,169,110,0.05); border: 1px solid rgba(201,169,110,0.2); border-bottom: none; border-radius: 4px 4px 0 0; }
+.result-name { font-family: 'Cormorant Garamond', serif; font-size: 1.05rem; font-style: italic; color: var(--or-light); }
+.result-astres { font-size: 0.58rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--text-soft); margin-top: 0.2rem; }
+.result-btns { display: flex; gap: 0.6rem; flex-shrink: 0; }
+.btn-dl { padding: 0.45rem 1rem; border-radius: 2px; font-family: 'Jost', sans-serif; font-size: 0.58rem; letter-spacing: 0.18em; text-transform: uppercase; cursor: pointer; background: var(--or); color: var(--nuit); border: 1px solid var(--or); font-weight: 600; transition: all 0.2s; }
+.btn-dl:hover { background: var(--or-light); }
+.btn-reset { padding: 0.45rem 1rem; border-radius: 2px; font-family: 'Jost', sans-serif; font-size: 0.58rem; letter-spacing: 0.18em; text-transform: uppercase; cursor: pointer; background: transparent; color: var(--text-soft); border: 1px solid rgba(240,237,230,0.12); transition: all 0.2s; }
+.btn-reset:hover { color: var(--text); border-color: rgba(240,237,230,0.3); }
+.preview-wrap { border: 1px solid rgba(201,169,110,0.2); border-radius: 0 0 4px 4px; overflow: hidden; }
+.preview-wrap iframe { width: 100%; height: 580px; border: none; display: block; background: white; }
+
+.app-footer { text-align: center; margin-top: 4rem; padding-top: 2rem; border-top: 1px solid var(--border); }
+.app-footer p { font-size: 0.56rem; letter-spacing: 0.22em; text-transform: uppercase; color: rgba(240,237,230,0.18); }
+
+@keyframes fadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+@media (max-width: 540px) {
+  .form-row.three { grid-template-columns: 1fr; }
+  .result-top { flex-direction: column; gap: 0.9rem; align-items: flex-start; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="app-header">
+    <span class="app-logo">✦ by Princesse Tchassi ✦</span>
+    <h1 class="app-title">Archétype<br><em>d'Incarnation</em></h1>
+    <p class="app-sub">Générateur de scan archétypal personnalisé</p>
+    <div class="header-line"></div>
+  </header>
+
+  <div class="card">
+    <div class="card-title">Connexion API Anthropic</div>
+    <div class="form-row">
+      <div class="field">
+        <label>Clé API — une seule suffit</label>
+        <input type="password" id="apiKey" placeholder="sk-ant-api03-…" autocomplete="off">
+        <p class="hint">Récupère ta clé sur <a href="https://console.anthropic.com/settings/keys" target="_blank">console.anthropic.com</a> → Settings → API Keys. Elle reste dans ton navigateur.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Données du client</div>
+    <div class="form-row">
+      <div class="field">
+        <label>Prénom</label>
+        <input type="text" id="prenom" placeholder="ex. Fatou" autocomplete="off">
+      </div>
+    </div>
+    <div style="font-family:'Cormorant Garamond',serif;font-size:0.85rem;font-style:italic;color:var(--text-soft);margin:1.25rem 0 0.75rem;">Configuration astrale</div>
+    <div class="form-row three">
+      <div class="field">
+        <div class="astre-row"><div class="astre-sym sol">☉</div><span class="astre-lbl">Soleil</span></div>
+        <select id="soleil">
+          <option value="">— Signe —</option>
+          <option>Bélier</option><option>Taureau</option><option>Gémeaux</option><option>Cancer</option>
+          <option>Lion</option><option>Vierge</option><option>Balance</option><option>Scorpion</option>
+          <option>Sagittaire</option><option>Capricorne</option><option>Verseau</option><option>Poissons</option>
+        </select>
+      </div>
+      <div class="field">
+        <div class="astre-row"><div class="astre-sym asc">↑</div><span class="astre-lbl">Ascendant</span></div>
+        <select id="ascendant">
+          <option value="">— Signe —</option>
+          <option>Bélier</option><option>Taureau</option><option>Gémeaux</option><option>Cancer</option>
+          <option>Lion</option><option>Vierge</option><option>Balance</option><option>Scorpion</option>
+          <option>Sagittaire</option><option>Capricorne</option><option>Verseau</option><option>Poissons</option>
+        </select>
+      </div>
+      <div class="field">
+        <div class="astre-row"><div class="astre-sym lun">☽</div><span class="astre-lbl">Lune</span></div>
+        <select id="lune">
+          <option value="">— Signe —</option>
+          <option>Bélier</option><option>Taureau</option><option>Gémeaux</option><option>Cancer</option>
+          <option>Lion</option><option>Vierge</option><option>Balance</option><option>Scorpion</option>
+          <option>Sagittaire</option><option>Capricorne</option><option>Verseau</option><option>Poissons</option>
+        </select>
+      </div>
+    </div>
+    <button class="btn-generate" id="btnGen" onclick="generate()">✦ &nbsp; Générer l'Archétype d'Incarnation &nbsp; ✦</button>
+  </div>
+
+  <div class="loading-state" id="loadingBox">
+    <div class="loading-orb"></div>
+    <div class="loading-title" id="loadingTitle">Génération en cours…</div>
+    <div class="progress-track"><div class="progress-bar" id="progBar"></div></div>
+    <div class="loading-step" id="stepTxt">Connexion à l'oracle…</div>
+    <div class="token-count" id="tokenCount"></div>
+  </div>
+
+  <div class="error-box" id="errorBox"></div>
+
+  <div class="result-state" id="resultBox">
+    <div class="result-top">
+      <div>
+        <div class="result-name" id="resName"></div>
+        <div class="result-astres" id="resAstres"></div>
+      </div>
+      <div class="result-btns">
+        <button class="btn-dl" onclick="dlScan()">↓ Télécharger HTML</button>
+        <button class="btn-reset" onclick="resetForm()">↺ Nouveau scan</button>
+      </div>
+    </div>
+    <div class="preview-wrap">
+      <iframe id="frame" title="Aperçu du scan"></iframe>
+    </div>
+  </div>
+
+  <footer class="app-footer">
+    <p>Archétype d'Incarnation · by Princesse Tchassi · Outil interne</p>
+  </footer>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════
+// CSS FIXE — identique au scan de Cyril
+// Seules les variables :root changent selon le profil
+// ══════════════════════════════════════════════════════
+const BASE_CSS = `
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { font-family: 'Cormorant Garamond', Georgia, serif; background: var(--blanc); color: var(--text); overflow-x: hidden; line-height: 1.75; }
+.eyebrow { font-family: 'Jost', sans-serif; font-size: 0.65rem; font-weight: 500; letter-spacing: 0.25em; text-transform: uppercase; color: var(--or); }
+h1, h2, h3, h4 { font-family: 'Cormorant Garamond', serif; font-weight: 400; }
+h1 { font-size: clamp(2.2rem, 6vw, 4.5rem); line-height: 1.05; letter-spacing: -0.02em; }
+h2 { font-size: clamp(1.6rem, 3.5vw, 2.8rem); line-height: 1.15; }
+h3 { font-size: clamp(1.2rem, 2.5vw, 1.8rem); line-height: 1.2; }
+h4 { font-size: clamp(1rem, 2vw, 1.35rem); }
+p { font-size: clamp(1rem, 1.5vw, 1.15rem); line-height: 1.85; }
+.label { font-family: 'Jost', sans-serif; font-size: 0.7rem; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase; }
+.container { max-width: 900px; margin: 0 auto; padding: 0 clamp(1.5rem, 5vw, 4rem); }
+.container-wide { max-width: 1100px; margin: 0 auto; padding: 0 clamp(1.5rem, 5vw, 4rem); }
+section { padding: clamp(4rem, 8vw, 7rem) 0; }
+.divider-or { display: flex; align-items: center; gap: 1.5rem; padding: 0 clamp(1.5rem, 5vw, 4rem); max-width: 900px; margin: 0 auto; }
+.divider-or::before, .divider-or::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, var(--or), transparent); }
+.divider-or span { font-family: 'Jost', sans-serif; font-size: 0.75rem; letter-spacing: 0.3em; color: var(--or); white-space: nowrap; }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes scrollBounce { 0%, 100% { transform: translateX(-50%) translateY(0); opacity: 1; } 50% { transform: translateX(-50%) translateY(8px); opacity: 0.5; } }
+header { position: relative; min-height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 6rem 2rem 8rem; overflow: hidden; background: var(--nuit); }
+.header-bg { position: absolute; inset: 0; z-index: 0; }
+.header-stars { position: absolute; inset: 0; z-index: 0; background-image: radial-gradient(1px 1px at 15% 20%, rgba(255,255,255,0.6) 0%, transparent 100%), radial-gradient(1px 1px at 35% 10%, rgba(255,255,255,0.4) 0%, transparent 100%), radial-gradient(1.5px 1.5px at 55% 25%, rgba(201,169,110,0.7) 0%, transparent 100%), radial-gradient(1px 1px at 75% 15%, rgba(255,255,255,0.5) 0%, transparent 100%), radial-gradient(1px 1px at 90% 35%, rgba(255,255,255,0.3) 0%, transparent 100%), radial-gradient(1px 1px at 10% 60%, rgba(255,255,255,0.4) 0%, transparent 100%), radial-gradient(1.5px 1.5px at 25% 75%, rgba(201,169,110,0.5) 0%, transparent 100%), radial-gradient(1px 1px at 65% 80%, rgba(255,255,255,0.3) 0%, transparent 100%), radial-gradient(1px 1px at 85% 65%, rgba(255,255,255,0.5) 0%, transparent 100%), radial-gradient(1px 1px at 45% 90%, rgba(255,255,255,0.4) 0%, transparent 100%); }
+.header-content { position: relative; z-index: 1; }
+.header-eyebrow { font-family: 'Jost', sans-serif; font-size: 0.65rem; letter-spacing: 0.35em; text-transform: uppercase; color: var(--or); opacity: 0; animation: fadeUp 0.8s ease 0.2s forwards; }
+.header-title { color: var(--blanc); margin: 1.2rem 0 0.5rem; font-weight: 300; letter-spacing: -0.01em; opacity: 0; animation: fadeUp 0.9s ease 0.5s forwards; }
+.header-title em { font-style: italic; color: var(--or-light); }
+.header-subtitle { font-family: 'Jost', sans-serif; font-size: 0.7rem; letter-spacing: 0.3em; text-transform: uppercase; color: var(--text-pale); margin-top: 0.75rem; opacity: 0; animation: fadeUp 0.9s ease 0.7s forwards; }
+.header-tags { display: flex; justify-content: center; flex-wrap: wrap; gap: 0.75rem; margin: 2.5rem 0; opacity: 0; animation: fadeUp 0.9s ease 0.9s forwards; }
+.astre-tag { display: flex; align-items: center; gap: 0.6rem; padding: 0.5rem 1.25rem; border: 1px solid rgba(201,169,110,0.35); border-radius: 2px; backdrop-filter: blur(8px); }
+.astre-tag-icon { font-size: 1.1rem; }
+.astre-tag-label { font-family: 'Jost', sans-serif; font-size: 0.62rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--text-pale); }
+.astre-tag-value { font-family: 'Cormorant Garamond', serif; font-size: 1rem; color: var(--or-light); font-style: italic; }
+.astre-tag.soul { background: rgba(201,169,110,0.08); }
+.astre-tag.incarnation { background: rgba(74,111,165,0.12); }
+.astre-tag.mission { background: rgba(26,10,46,0.4); }
+.header-name { font-size: clamp(3.5rem, 10vw, 7rem); color: var(--blanc); font-weight: 300; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0; animation: fadeUp 1s ease 1.1s forwards; margin-top: 0.5rem; }
+.scroll-cue { position: absolute; bottom: 2.5rem; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 0.5rem; opacity: 0; animation: fadeIn 1s ease 1.8s forwards; }
+.scroll-cue-label { font-family: 'Jost', sans-serif; font-size: 0.55rem; letter-spacing: 0.3em; text-transform: uppercase; color: var(--text-pale); }
+.scroll-cue-arrow { font-size: 1.2rem; color: var(--or); animation: scrollBounce 2s ease-in-out infinite; }
+.section-famille { background: var(--blanc); }
+.section-famille p { color: var(--text-soft); max-width: 720px; }
+.section-famille p + p { margin-top: 1.25rem; }
+.section-niveaux { background: var(--creme); }
+.niveau-grid { display: grid; gap: 1.5rem; margin-top: 2.5rem; }
+.niveau-card { padding: 2rem 2rem 2rem 2.5rem; border-left: 3px solid; background: var(--blanc); border-radius: 0 2px 2px 0; transition: transform 0.3s ease; }
+.niveau-card:hover { transform: translateX(4px); }
+.niveau-card.soul { border-color: var(--or); }
+.niveau-card.incarnation { border-color: var(--primaire); }
+.niveau-card.mission { border-color: var(--mauve); }
+.niveau-card-eyebrow { margin-bottom: 0.4rem; }
+.niveau-card.soul .niveau-card-eyebrow { color: var(--or); }
+.niveau-card.incarnation .niveau-card-eyebrow { color: var(--primaire); }
+.niveau-card.mission .niveau-card-eyebrow { color: var(--mauve); }
+.niveau-card h3 { margin-bottom: 1rem; color: var(--text); }
+.niveau-card p { color: var(--text-soft); font-size: 1rem; }
+.niveau-card p + p { margin-top: 0.75rem; }
+.niveau-piege, .niveau-prison, .niveau-confisque { margin-top: 1.2rem; padding: 0.85rem 1.25rem; border-radius: 2px; font-size: 0.95rem; font-style: italic; }
+.niveau-card.soul .niveau-piege { background: rgba(201,169,110,0.1); color: var(--text-soft); }
+.niveau-card.incarnation .niveau-prison { background: rgba(74,111,165,0.08); color: var(--text-soft); }
+.niveau-card.mission .niveau-confisque { background: rgba(123,94,167,0.08); color: var(--text-soft); }
+.niveau-piege strong, .niveau-prison strong, .niveau-confisque strong { font-style: normal; font-weight: 500; font-family: 'Jost', sans-serif; font-size: 0.65rem; letter-spacing: 0.15em; text-transform: uppercase; display: block; margin-bottom: 0.3rem; }
+.niveau-card.soul .niveau-piege strong { color: var(--or); }
+.niveau-card.incarnation .niveau-prison strong { color: var(--primaire); }
+.niveau-card.mission .niveau-confisque strong { color: var(--mauve); }
+.section-talents { background: var(--blanc); }
+.talents-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 1.5rem; margin-top: 2.5rem; }
+.talent-block { padding: 1.75rem; border: 1px solid var(--border); border-radius: 3px; transition: transform 0.3s ease, box-shadow 0.3s ease; background: var(--blanc); }
+.talent-block:hover { transform: translateX(4px); box-shadow: 0 4px 24px rgba(74,111,165,0.08); }
+.talent-icon { font-size: 1.8rem; margin-bottom: 0.75rem; display: block; }
+.talent-title { font-size: 1.2rem; color: var(--primaire); margin-bottom: 0.6rem; }
+.talent-body { font-size: 0.98rem; color: var(--text-soft); line-height: 1.8; }
+.section-croyances { background: var(--nuit-mid); }
+.section-croyances .eyebrow { color: var(--or); }
+.section-croyances h2 { color: var(--blanc); }
+.croyances-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 1.5rem; margin-top: 2.5rem; }
+.croyance-block { padding: 1.75rem; border: 1px solid rgba(201,169,110,0.15); border-radius: 3px; background: rgba(255,255,255,0.03); transition: transform 0.3s ease; }
+.croyance-block:hover { transform: translateX(4px); }
+.croyance-domaine { font-family: 'Jost', sans-serif; font-size: 0.62rem; letter-spacing: 0.25em; text-transform: uppercase; color: var(--or); margin-bottom: 1rem; padding-bottom: 0.75rem; border-bottom: 1px solid rgba(201,169,110,0.2); }
+.croyance-axiome { font-style: italic; color: rgba(255,255,255,0.7); font-size: 1rem; line-height: 1.7; padding: 0.6rem 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
+.croyance-axiome:last-child { border-bottom: none; }
+.section-schemas { background: var(--blanc); }
+.schemas-grid { display: grid; gap: 1.25rem; margin-top: 2.5rem; }
+.schema-card { display: grid; grid-template-columns: 3rem 1fr; gap: 1.5rem; padding: 1.75rem; border: 1px solid rgba(74,111,165,0.12); border-radius: 3px; transition: transform 0.3s ease; }
+.schema-card:hover { transform: translateX(4px); }
+.schema-num { font-size: 3rem; font-weight: 300; color: var(--primaire-pale); line-height: 1; padding-top: 0.1rem; font-family: 'Cormorant Garamond', serif; }
+.schema-title { font-size: 1.15rem; color: var(--text); margin-bottom: 0.6rem; }
+.schema-body { font-size: 0.98rem; color: var(--text-soft); margin-bottom: 1rem; }
+.schema-trigger { padding: 0.7rem 1rem; background: var(--creme); border-left: 2px solid var(--accent-soft); font-size: 0.9rem; font-style: italic; color: var(--text-soft); }
+.schema-trigger strong { font-style: normal; font-family: 'Jost', sans-serif; font-size: 0.6rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--accent); display: block; margin-bottom: 0.2rem; }
+.section-tensions { background: var(--nuit); }
+.section-tensions .eyebrow { color: var(--or); }
+.section-tensions h2 { color: var(--blanc); }
+.tensions-grid { display: grid; gap: 1.5rem; margin-top: 2.5rem; }
+.tension-card { padding: 2rem; border: 1px solid rgba(201,169,110,0.12); border-radius: 3px; background: rgba(255,255,255,0.03); transition: transform 0.3s ease; }
+.tension-card:hover { transform: translateX(4px); }
+.tension-versus { font-family: 'Jost', sans-serif; font-size: 0.62rem; letter-spacing: 0.25em; text-transform: uppercase; color: var(--or); margin-bottom: 0.75rem; }
+.tension-title { color: var(--blanc); margin-bottom: 0.9rem; }
+.tension-body { color: rgba(255,255,255,0.6); font-size: 1rem; line-height: 1.85; }
+.section-alignement { background: var(--creme); }
+.align-table { width: 100%; margin-top: 2.5rem; border-collapse: collapse; }
+.align-table th { font-family: 'Jost', sans-serif; font-size: 0.62rem; letter-spacing: 0.2em; text-transform: uppercase; padding: 0.75rem 1rem; text-align: left; border-bottom: 2px solid var(--border); color: var(--text-pale); }
+.align-table td { padding: 1.1rem 1rem; vertical-align: top; border-bottom: 1px solid rgba(201,169,110,0.1); font-size: 0.95rem; line-height: 1.7; }
+.align-label { font-family: 'Jost', sans-serif; font-size: 0.65rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--text-soft); font-weight: 500; }
+.align-oui { background: rgba(74,111,165,0.06); color: var(--text); }
+.align-non { background: rgba(192,57,43,0.05); color: var(--text-soft); font-style: italic; }
+.section-metier { background: var(--blanc); }
+.metier-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 2rem; margin-top: 2.5rem; }
+.domaine-card { padding: 2rem; border-radius: 3px; }
+.domaine-card.pro { background: var(--creme); border: 1px solid var(--border); }
+.domaine-card.invest { background: var(--nuit-soft); border: 1px solid rgba(201,169,110,0.15); }
+.domaine-card.pro .domaine-eyebrow { color: var(--primaire); }
+.domaine-card.invest .domaine-eyebrow { color: var(--or); }
+.domaine-card.invest h3 { color: var(--blanc); }
+.domaine-card h3 { margin: 0.5rem 0 1rem; }
+.domaine-section { margin-bottom: 1.25rem; }
+.domaine-section-label { font-family: 'Jost', sans-serif; font-size: 0.6rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--text-pale); margin-bottom: 0.4rem; }
+.domaine-card.invest .domaine-section-label { color: rgba(255,255,255,0.35); }
+.domaine-card p { font-size: 0.97rem; line-height: 1.8; color: var(--text-soft); }
+.domaine-card.invest p { color: rgba(255,255,255,0.6); }
+.domaine-alerte { margin-top: 1rem; padding: 0.75rem 1rem; border-left: 2px solid var(--accent); font-style: italic; font-size: 0.93rem; color: var(--accent); background: rgba(192,57,43,0.05); }
+.section-compat { background: var(--creme); }
+.compat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.5rem; margin-top: 2.5rem; }
+.compat-card { padding: 1.75rem; border: 1px solid var(--border); border-radius: 3px; background: var(--blanc); transition: transform 0.3s ease; }
+.compat-card:hover { transform: translateX(4px); }
+.compat-context { font-family: 'Jost', sans-serif; font-size: 0.62rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--or); margin-bottom: 0.75rem; }
+.compat-card h3 { font-size: 1.1rem; margin-bottom: 1.2rem; }
+.compat-signs { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1rem; }
+.compat-sign { font-size: 0.8rem; padding: 0.2rem 0.7rem; border-radius: 2px; font-family: 'Jost', sans-serif; }
+.compat-sign.ok { background: rgba(74,111,165,0.1); color: var(--primaire); }
+.compat-sign.risk { background: rgba(192,57,43,0.08); color: var(--accent); }
+.compat-body { font-size: 0.93rem; color: var(--text-soft); line-height: 1.75; margin-bottom: 0.75rem; }
+.compat-warning { font-size: 0.85rem; font-style: italic; color: var(--text-pale); padding-top: 0.75rem; border-top: 1px solid var(--border); }
+.section-archetype { text-align: center; padding: clamp(5rem, 10vw, 9rem) 0; }
+.archetype-eyebrow { color: var(--or); margin-bottom: 2rem; }
+.archetype-nom { font-size: clamp(2rem, 5vw, 3.8rem); color: var(--blanc); letter-spacing: 0.03em; font-weight: 300; margin-bottom: 1.5rem; }
+.archetype-nom span { color: var(--or-light); font-style: italic; }
+.archetype-desc { max-width: 680px; margin: 0 auto 3rem; color: rgba(255,255,255,0.65); font-size: 1.08rem; line-height: 1.9; }
+.aligned-signs { display: flex; justify-content: center; flex-wrap: wrap; gap: 1.5rem; margin: 2.5rem 0; }
+.aligned-sign-block { padding: 1.25rem 2rem; border: 1px solid rgba(201,169,110,0.25); border-radius: 3px; text-align: center; background: rgba(255,255,255,0.04); }
+.aligned-sign-label { font-family: 'Jost', sans-serif; font-size: 0.58rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--or); margin-bottom: 0.4rem; }
+.aligned-sign-val { color: var(--blanc); font-size: 1.1rem; font-style: italic; }
+.markers-list { max-width: 640px; margin: 2.5rem auto 0; list-style: none; }
+.markers-list li { padding: 0.7rem 0; border-bottom: 1px solid rgba(201,169,110,0.1); color: rgba(255,255,255,0.65); font-size: 1rem; line-height: 1.75; display: flex; align-items: baseline; gap: 0.75rem; }
+.markers-list li::before { content: '✦'; color: var(--or); font-size: 0.65rem; flex-shrink: 0; }
+.section-decrets { background: var(--nuit); padding: clamp(4rem, 8vw, 7rem) 0; }
+.decrets-eyebrow { color: var(--or); }
+.decrets-title { color: var(--blanc); margin-bottom: 0.5rem; }
+.decrets-phase { margin-bottom: 3.5rem; }
+.phase-label { display: inline-block; font-family: 'Jost', sans-serif; font-size: 0.6rem; letter-spacing: 0.25em; text-transform: uppercase; color: var(--nuit); background: var(--or); padding: 0.3rem 0.85rem; margin-bottom: 1rem; }
+.phase-label.activation { background: var(--mauve); color: var(--blanc); }
+.phase-titre { color: var(--blanc); margin-bottom: 0.6rem; }
+.phase-intro { color: rgba(255,255,255,0.45); font-size: 0.92rem; margin-bottom: 1.75rem; font-style: italic; }
+.decret-items { display: grid; gap: 0.85rem; }
+.decret-item { padding: 1.1rem 1.5rem; border: 1px solid rgba(201,169,110,0.12); border-radius: 2px; background: rgba(255,255,255,0.02); font-style: italic; color: rgba(255,255,255,0.8); font-size: 1.05rem; line-height: 1.7; transition: transform 0.3s ease, border-color 0.3s ease; }
+.decret-item:hover { transform: translateX(4px); border-color: rgba(201,169,110,0.3); }
+.decret-item.activation { border-color: rgba(123,94,167,0.25); background: rgba(123,94,167,0.05); }
+.decret-item.activation:hover { border-color: rgba(123,94,167,0.5); }
+.decret-seal { text-align: center; padding: 3rem 0 1rem; }
+.decret-seal-line { font-family: 'Jost', sans-serif; font-size: 0.62rem; letter-spacing: 0.3em; text-transform: uppercase; color: rgba(255,255,255,0.3); margin-bottom: 1rem; }
+.decret-seal-text { font-size: clamp(1.3rem, 3vw, 2rem); color: var(--or); font-style: italic; letter-spacing: 0.04em; }
+.section-phrasevie { background: var(--nuit-mid); padding: clamp(3.5rem, 7vw, 6rem) 0; text-align: center; }
+.phrasevie-text { font-size: clamp(1.2rem, 2.5vw, 1.8rem); color: rgba(255,255,255,0.75); font-style: italic; max-width: 720px; margin: 0 auto; line-height: 1.7; }
+.phrasevie-text em { color: var(--or-light); font-style: normal; }
+footer { background: var(--nuit); padding: 3rem 2rem; text-align: center; border-top: 1px solid rgba(201,169,110,0.15); }
+.footer-logo { font-family: 'Cormorant Garamond', serif; font-size: 1.1rem; letter-spacing: 0.15em; color: var(--or); text-transform: uppercase; margin-bottom: 0.5rem; }
+.footer-sub { font-family: 'Jost', sans-serif; font-size: 0.58rem; letter-spacing: 0.25em; text-transform: uppercase; color: rgba(255,255,255,0.25); }
+.section-header { margin-bottom: 2.5rem; }
+.section-header h2 { margin-top: 0.5rem; }
+@media (max-width: 600px) {
+  .talents-grid, .croyances-grid, .metier-grid { grid-template-columns: 1fr; }
+  .schema-card { grid-template-columns: 2.5rem 1fr; gap: 1rem; }
+  .align-table { font-size: 0.85rem; }
+  .align-table td, .align-table th { padding: 0.75rem 0.5rem; }
+}`;
+
+// ══════════════════════════════════════════════════════
+// PALETTES DE COULEURS
+// ══════════════════════════════════════════════════════
+const PALETTES = {
+  feu: `
+  --primaire: #B85C38; --primaire-light: #D4845A; --primaire-pale: #F5DDD5;
+  --accent: #8B2E12; --accent-soft: #E8A89A;
+  --or: #C9A96E; --or-light: #E8D5A3; --or-pale: #F5ECD6;
+  --blanc: #FDFCFA; --creme: #F6EEE8;
+  --nuit: #130A06; --nuit-mid: #1E0F08; --nuit-soft: #2A1810;
+  --profond: #3D1208; --scorpion: #2A0A04;
+  --mauve: #9B4E2A; --mauve-soft: #D4885A;
+  --text: #2A1408; --text-soft: #5C3822; --text-pale: #9A7060;
+  --border: rgba(201,169,110,0.25);`,
+  terre: `
+  --primaire: #4A5E4A; --primaire-light: #7A9A7A; --primaire-pale: #D8E8D8;
+  --accent: #8B7355; --accent-soft: #C4A882;
+  --or: #C9A96E; --or-light: #E8D5A3; --or-pale: #F0EAD8;
+  --blanc: #FAFBF8; --creme: #F0F2EC;
+  --nuit: #0A0E08; --nuit-mid: #121A10; --nuit-soft: #1C2618;
+  --profond: #0A1A0A; --scorpion: #081408;
+  --mauve: #6B7A5A; --mauve-soft: #A0B090;
+  --text: #1A2214; --text-soft: #3A4E32; --text-pale: #7A8E72;
+  --border: rgba(201,169,110,0.25);`,
+  air: `
+  --primaire: #4A6FA5; --primaire-light: #7A9DC4; --primaire-pale: #D6E4F0;
+  --accent: #C0392B; --accent-soft: #E8A89A;
+  --or: #C9A96E; --or-light: #E8D5A3; --or-pale: #F5ECD6;
+  --blanc: #FDFCFA; --creme: #F4F0E8;
+  --nuit: #0D1117; --nuit-mid: #141B26; --nuit-soft: #1C2535;
+  --profond: #0A2342; --scorpion: #1A0A2E;
+  --mauve: #7B5EA7; --mauve-soft: #B59DD4;
+  --text: #1A1A2E; --text-soft: #4A5568; --text-pale: #8A9BB5;
+  --border: rgba(201,169,110,0.25);`,
+  eau: `
+  --primaire: #2E4A6B; --primaire-light: #4A7AA0; --primaire-pale: #C8DEF0;
+  --accent: #7B5EA7; --accent-soft: #B59DD4;
+  --or: #C9A96E; --or-light: #E8D5A3; --or-pale: #F5ECD6;
+  --blanc: #FAFCFE; --creme: #EEF2F8;
+  --nuit: #060810; --nuit-mid: #0A0F1A; --nuit-soft: #121826;
+  --profond: #040814; --scorpion: #0E0820;
+  --mauve: #5A3A8A; --mauve-soft: #9A7EC4;
+  --text: #0A1428; --text-soft: #2A4060; --text-pale: #6A8AAA;
+  --border: rgba(201,169,110,0.25);`
+};
+
+function getElement(signes) {
+  const feu = ['Bélier','Lion','Sagittaire'];
+  const terre = ['Taureau','Vierge','Capricorne'];
+  const eau = ['Cancer','Scorpion','Poissons'];
+  const scores = { feu:0, terre:0, air:0, eau:0 };
+  signes.forEach(s => {
+    if (feu.includes(s)) scores.feu++;
+    else if (terre.includes(s)) scores.terre++;
+    else if (eau.includes(s)) scores.eau++;
+    else scores.air++;
+  });
+  return Object.keys(scores).reduce((a,b) => scores[a]>=scores[b]?a:b);
+}
+
+function buildFullHTML(prenom, soleil, asc, lune, bodyContent) {
+  const element = getElement([soleil, asc, lune]);
+  const palette = PALETTES[element];
+  const bgColors = {
+    feu: 'rgba(184,92,56,0.3), rgba(139,46,18,0.2), rgba(201,169,110,0.15)',
+    terre: 'rgba(74,94,74,0.3), rgba(139,115,85,0.15), rgba(201,169,110,0.12)',
+    air: 'rgba(74,111,165,0.35), rgba(26,10,46,0.8), rgba(192,57,43,0.12)',
+    eau: 'rgba(46,74,107,0.35), rgba(90,58,138,0.25), rgba(201,169,110,0.08)'
+  };
+  const bg = bgColors[element];
+
+  // Injecter le bg du header-bg dans le body content
+  const bodyWithBg = bodyContent.replace(
+    '<div class="header-bg"></div>',
+    `<div class="header-bg" style="background: radial-gradient(ellipse 80% 60% at 20% 30%, ${bg.split(',')[0].trim()} 0%, transparent 60%), radial-gradient(ellipse 60% 80% at 80% 70%, ${bg.split(',')[1]?.trim() || 'rgba(0,0,0,0.5)'} 0%, transparent 55%), radial-gradient(ellipse 100% 100% at 50% 50%, rgba(5,8,15,0.9) 0%, transparent 100%);"></div>`
+  );
+
+  return `<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Archétype d'Incarnation — ${prenom}</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Jost:wght@200;300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {${palette}
+}
+${BASE_CSS}
+</style>
+</head>
+<body>
+${bodyWithBg}
+</body>
+</html>`;
+}
+
+// ══════════════════════════════════════════════════════
+// PROMPT — Claude génère UNIQUEMENT le contenu du <body>
+// ══════════════════════════════════════════════════════
+function buildPrompt(prenom, soleil, asc, lune) {
+  return `Tu es un oracle spécialisé dans la lecture archetypale incarnatoire. Tu génères le contenu HTML d'un "Archétype d'Incarnation".
+
+DONNÉES : Prénom = ${prenom} | Soleil = ${soleil} | Ascendant = ${asc} | Lune = ${lune}
+
+DOCTRINE HERMÉTIQUE :
+- Soleil = Esprit = ce que l'âme vise (idéal, horizon, jamais acquis, ne se vit pas)
+- Ascendant = Forme = comment elle s'est incarnée (fonction automatique, vêtement de vie)
+- Lune = Matière = mémoire familiale + blessure + mission de transmutation (3 couches)
+- Notre plus grande puissance se trouve dans ce qu'on a surmonté
+- Les tensions entre astres sont les moteurs de croissance
+- La compatibilité est une résonance énergétique — le contrat d'âme originel prime toujours
+
+TÂCHE CRITIQUE : Génère UNIQUEMENT le contenu HTML entre <body> et </body>, sans DOCTYPE, sans <html>, sans <head>, sans <style>.
+Le CSS est déjà fourni. Tu dois utiliser EXACTEMENT les classes CSS listées ci-dessous — ne les invente pas.
+
+CLASSES CSS DISPONIBLES (utilise-les exactement) :
+- Structure : .container, .section-header, .eyebrow, .divider-or
+- Header : header, .header-bg, .header-stars, .header-content, .header-eyebrow, .header-title, .header-subtitle, .header-tags, .astre-tag (+ .soul / .incarnation / .mission), .astre-tag-icon, .astre-tag-label, .astre-tag-value, .header-name, .scroll-cue, .scroll-cue-label, .scroll-cue-arrow
+- Sections : .section-famille, .section-niveaux, .section-talents, .section-croyances, .section-schemas, .section-tensions, .section-alignement, .section-metier, .section-compat, .section-archetype, .section-decrets, .section-phrasevie
+- Niveaux : .niveau-grid, .niveau-card (+ .soul / .incarnation / .mission), .niveau-card-eyebrow, .niveau-piege, .niveau-prison, .niveau-confisque
+- Talents : .talents-grid, .talent-block, .talent-icon, .talent-title, .talent-body
+- Croyances : .croyances-grid, .croyance-block, .croyance-domaine, .croyance-axiome
+- Schémas : .schemas-grid, .schema-card, .schema-num, .schema-title, .schema-body, .schema-trigger
+- Tensions : .tensions-grid, .tension-card, .tension-versus, .tension-title, .tension-body
+- Alignement : .align-table, .align-label, .align-oui, .align-non
+- Métier : .metier-grid, .domaine-card (+ .pro / .invest), .domaine-eyebrow, .domaine-section, .domaine-section-label, .domaine-alerte
+- Compat : .compat-grid, .compat-card, .compat-context, .compat-signs, .compat-sign (+ .ok / .risk), .compat-body, .compat-warning
+- Archétype : .section-archetype, .archetype-eyebrow, .archetype-nom, .archetype-desc, .aligned-signs, .aligned-sign-block, .aligned-sign-label, .aligned-sign-val, .markers-list
+- Décrets : .section-decrets, .decrets-eyebrow, .decrets-title, .decrets-phase, .phase-label (+ .activation), .phase-titre, .phase-intro, .decret-items, .decret-item (+ .activation), .decret-seal, .decret-seal-line, .decret-seal-text
+- Phrase de vie : .section-phrasevie, .phrasevie-text
+- Footer : footer, .footer-logo, .footer-sub
+
+CONTENU À GÉNÉRER — 11 SECTIONS COMPLÈTES :
+
+HEADER :
+<header>
+  <div class="header-bg"></div>
+  <div class="header-stars"></div>
+  <div class="header-content">
+    <p class="header-eyebrow">Archétype d'Incarnation</p>
+    <h1 class="header-title">[TITRE POÉTIQUE INCARNATOIRE]<br><em>[SOUS-TITRE POÉTIQUE]</em></h1>
+    <p class="header-subtitle">Scan archétypal personnel · Lecture incarnatoire</p>
+    <div class="header-tags">
+      [3 astre-tags : soul=Soleil, incarnation=Ascendant, mission=Lune]
+    </div>
+    <p class="header-name">${prenom}</p>
+  </div>
+  <div class="scroll-cue"><span class="scroll-cue-label">Explorer</span><span class="scroll-cue-arrow">↓</span></div>
+</header>
+
+I. FAMILLE D'ORIGINE : <section class="section-famille"><div class="container">...</div></section>
+Prose fluide 4+ paragraphes, pas de bullet points. Climat du foyer, lois absorbées, ce qui n'avait pas de place, axiomes en italique dans le texte.
+
+[divider-or entre I et II]
+
+II. LES 3 NIVEAUX : <section class="section-niveaux"><div class="container">...</div></section>
+3 niveau-cards (soul/incarnation/mission). Chaque card : eyebrow + h3 + prose + encadré (niveau-piege / niveau-prison / niveau-confisque).
+
+III. TALENTS NATURELS : <section class="section-talents"><div class="container">...</div></section>
+6 talent-blocks dans talents-grid. Chaque bloc : icône emoji + talent-title + talent-body (3-4 lignes mécaniques concrètes).
+
+IV. CROYANCES RACINES : <section class="section-croyances"><div class="container">...</div></section>
+4 croyance-blocks (légitimité/amour/argent/pouvoir). Chaque bloc : croyance-domaine + 2 croyance-axiome en italique, première personne.
+
+V. SCHÉMAS RÉPÉTITIFS : <section class="section-schemas"><div class="container">...</div></section>
+4 schema-cards dans schemas-grid. STRUCTURE EXACTE OBLIGATOIRE — le div wrapper interne est CRITIQUE pour le layout grid 2 colonnes :
+<div class="schema-card">
+  <div class="schema-num">01</div>
+  <div>
+    <h4 class="schema-title">Titre</h4>
+    <p class="schema-body">Corps…</p>
+    <div class="schema-trigger"><strong>Déclencheur Inconscient</strong> Texte…</div>
+  </div>
+</div>
+ATTENTION : sans le div wrapper autour de schema-title+schema-body+schema-trigger, le layout se casse complètement. Ne jamais mettre schema-title, schema-body, schema-trigger comme enfants directs de schema-card.
+
+VI. TENSIONS MÉCANIQUES : <section class="section-tensions"><div class="container">...</div></section>
+3 tension-cards. Chaque card : tension-versus + tension-title + tension-body (prose longue uniquement, pas de bullet).
+
+VII. ALIGNEMENT/DÉSALIGNEMENT : <section class="section-alignement"><div class="container">...</div></section>
+Tableau HTML (align-table) : thead (Domaine/✦ Aligné/✕ Désaligné) + 5 tbody tr (Âme/Incarnation/Mission/Financier/Amour). Chaque ligne : td avec align-label + td.align-oui + td.align-non.
+
+VIII. MÉTIER & BUSINESS : <section class="section-metier"><div class="container">...</div></section>
+metier-grid avec 2 domaine-cards (pro + invest). Chaque card : domaine-eyebrow + h3 + 2-3 domaine-sections avec domaine-section-label + p. domaine-alerte dans la card pro.
+
+IX. COMPATIBILITÉS : <section class="section-compat"><div class="container">...</div></section>
+3 compat-cards (Amour/Amitié/Business). Chaque card : compat-context + h3 + compat-signs (4-6 badges .ok et .risk) + compat-body + compat-warning.
+
+DIVIDER OR : <div class="divider-or"><span>✦ ✦ ✦</span></div>
+ATTENTION : toujours inclure le <span>✦ ✦ ✦</span> à l'intérieur du divider-or, sinon il est invisible.
+
+X. ARCHÉTYPE ALIGNÉ : <section class="section-archetype" style="background: linear-gradient(135deg, var(--profond) 0%, var(--scorpion) 40%, var(--nuit-mid) 100%);">
+archetype-eyebrow + archetype-nom (avec <span> pour la partie italique) + archetype-desc (3-4 paragraphes).
+Puis aligned-signs avec 3 blocs OBLIGATOIREMENT avec les noms transmutés poétiques (PAS les signes bruts) :
+<div class="aligned-signs">
+  <div class="aligned-sign-block">
+    <p class="aligned-sign-label">Soleil Transmué</p>
+    <p class="aligned-sign-val">Nom poétique du Soleil transmué</p>
+  </div>
+  <div class="aligned-sign-block">
+    <p class="aligned-sign-label">Ascendant Transmué</p>
+    <p class="aligned-sign-val">Nom poétique de l'Ascendant transmué</p>
+  </div>
+  <div class="aligned-sign-block">
+    <p class="aligned-sign-label">Lune Transmuée</p>
+    <p class="aligned-sign-val">Nom poétique de la Lune transmuée</p>
+  </div>
+</div>
+Puis markers-list avec 6 li décrivant les marqueurs de l'archétype aligné (pas les signes, des états concrets).
+
+XI. DÉCRETS : <section class="section-decrets">
+Phase 1 dissolution : phase-label + h3.phase-titre + p.phase-intro (instruction corporelle) + decret-items (7 .decret-item en italique, première personne, libération).
+Phase 2 activation : phase-label.activation + h3.phase-titre + p.phase-intro (nommer l'archétype) + decret-items (8 .decret-item.activation, affirmatifs, jamais de négation).
+decret-seal centré avec decret-seal-line + decret-seal-text.
+
+PHRASE DE VIE : <section class="section-phrasevie"><div class="container"><p class="phrasevie-text">citation avec <em> sur les mots clés</p></div></section>
+
+FOOTER : <footer><div class="footer-logo">Archétype d'Incarnation</div><div class="footer-sub">by Princesse Tchassi · ${soleil} · ${asc} · ${lune}</div></footer>
+
+RÈGLES ÉDITORIALES :
+- "tu", direct, profond, clinique mais chaleureux
+- Jamais de bullet points dans les sections narratives I, II, VI
+- Croyances à la première personne italique
+- Décrets phase 2 : affirmatifs, présent, jamais de négation
+- Chaque insight a une mécanique précise, pas juste une description
+- Contenu dense et riche — minimum 3500 mots de contenu textuel
+
+Réponds UNIQUEMENT avec le HTML du body (de <header> jusqu'à </footer> inclus), sans DOCTYPE, sans <html>, sans <head>, sans <style>, sans backticks.`;
+}
+
+// ══════════════════════════════════════════════════════
+// GÉNÉRATION avec streaming
+// ══════════════════════════════════════════════════════
+let finalHTML = '', clientName = '';
+let tokensSeen = 0;
+
+const STEPS = [
+  'Lecture de la configuration astrale…',
+  'Famille d\'origine en cours…',
+  'Talents et croyances…',
+  'Schémas et tensions…',
+  'Alignement et métier…',
+  'Compatibilités…',
+  'Archétype aligné…',
+  'Décrets en cours…',
+  'Finalisation du scan…'
+];
+let si = 0, stepTimer = null;
+
+function startSteps() {
+  si = 0; setStep(STEPS[0]); setProgress(3);
+  stepTimer = setInterval(() => {
+    si = Math.min(si + 1, STEPS.length - 1);
+    setStep(STEPS[si]);
+    setProgress(Math.round(3 + (si / (STEPS.length - 1)) * 90));
+  }, 5000);
+}
+function stopSteps() { clearInterval(stepTimer); }
+
+async function generate() {
+  const key = document.getElementById('apiKey').value.trim();
+  const prenom = document.getElementById('prenom').value.trim() || 'Client';
+  const soleil = document.getElementById('soleil').value;
+  const asc = document.getElementById('ascendant').value;
+  const lune = document.getElementById('lune').value;
+
+  hideError();
+  if (!key) { showError('Merci de renseigner ta clé API Anthropic (sk-ant-…).'); return; }
+  if (!key.startsWith('sk-')) { showError('La clé API doit commencer par "sk-". Retrouve-la sur console.anthropic.com → API Keys.'); return; }
+  if (!soleil || !asc || !lune) { showError('Merci de sélectionner les 3 signes astrologiques.'); return; }
+
+  clientName = prenom;
+  finalHTML = '';
+  tokensSeen = 0;
+
+  document.getElementById('btnGen').disabled = true;
+  document.getElementById('loadingBox').classList.add('on');
+  document.getElementById('resultBox').classList.remove('on');
+  document.getElementById('loadingBox').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  startSteps();
+
+  try {
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': key,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: JSON.stringify({
+        model: 'claude-opus-4-5',
+        max_tokens: 16000,
+        stream: true,
+        messages: [{ role: 'user', content: buildPrompt(prenom, soleil, asc, lune) }]
+      })
+    });
+
+    if (!response.ok) {
+      const e = await response.json().catch(() => ({}));
+      if (response.status === 401) throw new Error('Clé API invalide ou expirée. Vérifie sur console.anthropic.com → Settings → API Keys.');
+      if (response.status === 429) throw new Error('Limite de tokens atteinte. Attends quelques instants et réessaie.');
+      throw new Error(e.error?.message || `Erreur API ${response.status}`);
+    }
+
+    // Lire le stream SSE
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+    let bodyContent = '';
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+
+      const chunk = decoder.decode(value, { stream: true });
+      const lines = chunk.split('\n');
+
+      for (const line of lines) {
+        if (line.startsWith('data: ')) {
+          const data = line.slice(6).trim();
+          if (data === '[DONE]') continue;
+          try {
+            const event = JSON.parse(data);
+            if (event.type === 'content_block_delta' && event.delta?.type === 'text_delta') {
+              bodyContent += event.delta.text;
+              tokensSeen += Math.ceil(event.delta.text.length / 4);
+              document.getElementById('tokenCount').textContent = `~${tokensSeen.toLocaleString()} tokens générés`;
+            }
+            if (event.type === 'message_delta' && event.usage) {
+              document.getElementById('tokenCount').textContent = `${event.usage.output_tokens.toLocaleString()} tokens générés`;
+            }
+          } catch(e) { /* ignorer les lignes non-JSON */ }
+        }
+      }
+    }
+
+    // Nettoyer les éventuels backticks
+    bodyContent = bodyContent.replace(/^```html?\s*/i, '').replace(/^```\s*/i, '').replace(/```\s*$/, '').trim();
+
+    if (!bodyContent || bodyContent.length < 500) {
+      throw new Error('Le contenu généré est trop court. Réessaie.');
+    }
+
+    // Assembler le HTML complet avec CSS fixe
+    finalHTML = buildFullHTML(prenom, soleil, asc, lune, bodyContent);
+
+    stopSteps();
+    setProgress(100);
+    setStep('Scan complet — 11 sections ✓');
+    document.getElementById('loadingTitle').textContent = 'Scan généré ✦';
+
+    await new Promise(r => setTimeout(r, 500));
+
+    document.getElementById('loadingBox').classList.remove('on');
+    document.getElementById('resName').textContent = 'Scan de ' + prenom;
+    document.getElementById('resAstres').textContent = '☉ ' + soleil + '  ·  ↑ ' + asc + '  ·  ☽ ' + lune;
+    document.getElementById('frame').srcdoc = finalHTML;
+    document.getElementById('resultBox').classList.add('on');
+    document.getElementById('resultBox').scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+  } catch (err) {
+    stopSteps();
+    document.getElementById('loadingBox').classList.remove('on');
+    showError(err.message);
+  }
+
+  document.getElementById('btnGen').disabled = false;
+}
+
+function dlScan() {
+  if (!finalHTML) return;
+  const blob = new Blob([finalHTML], { type: 'text/html;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'archetype-' + (clientName.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,'-') || 'client') + '.html';
+  document.body.appendChild(a); a.click();
+  document.body.removeChild(a); URL.revokeObjectURL(url);
+}
+
+function resetForm() {
+  document.getElementById('resultBox').classList.remove('on');
+  finalHTML = '';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function showError(msg) {
+  const el = document.getElementById('errorBox');
+  el.textContent = '⚠ ' + msg;
+  el.classList.add('on');
+  el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+function hideError() { document.getElementById('errorBox').classList.remove('on'); }
+function setProgress(p) { document.getElementById('progBar').style.width = p + '%'; }
+function setStep(t) { document.getElementById('stepTxt').textContent = t; }
+</script>
+</body>
+</html>
